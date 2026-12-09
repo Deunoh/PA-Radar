@@ -90,6 +90,34 @@ describe('LookupService', () => {
     });
   });
 
+  it("signale l'adresse qui n'accepte que les retours CDAR comme adresse d'émission", async () => {
+    const cdar = 'busdox-docid-qns::urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100::CrossDomainAcknowledgementAndResponse##urn:peppol:france:billing:cdv:1.0::D22B';
+    const emissionId = 'iso6523-actorid-upis::0225:123456782_12345678200010';
+    class EmissionSource extends FakeSource {
+      async checkExistence(participantId) {
+        this.calls++;
+        const exists = participantId === existence.participantID || participantId === emissionId;
+        return { exists, smpHostUri: exists ? existence.smpHostURI : null, raw: { exists } };
+      }
+      async getServiceGroup(participantId) {
+        if (participantId !== emissionId) return super.getServiceGroup(participantId);
+        this.calls++;
+        return { documentTypes: [{ documentTypeID: cdar, niceName: 'France CDAR', isFrench: true }], businessCard: null, raw: {} };
+      }
+      async getServiceMetadata(_p, documentTypeId) {
+        this.calls++;
+        return { endpoints: extractEndpoints(metadata), raw: metadata, documentTypeId };
+      }
+    }
+    const service = new LookupService({ source: new EmissionSource() });
+    const res = await service.lookup('12345678200010');
+    const bySid = Object.fromEntries(res.candidates.map((c) => [c.shortId, c]));
+    expect(bySid['0225:123456782_12345678200010'].emissionOnly).toBe(true);
+    expect(bySid['0225:123456782'].emissionOnly).toBeUndefined();
+    // Le SIRET saisi est prioritaire : le résultat principal est l'adresse d'émission, et elle est signalée
+    expect(res.result).toMatchObject({ participantShortId: '0225:123456782_12345678200010', emissionOnly: true });
+  });
+
   it('ne bloque pas la recherche si l\'annuaire est injoignable', async () => {
     class BrokenDirectory extends FakeSource {
       async searchDirectory() {

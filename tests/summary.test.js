@@ -31,6 +31,19 @@ describe('buildTicketSummary', () => {
     );
   });
 
+  it("signale une adresse d'émission uniquement", () => {
+    const text = buildTicketSummary({
+      ...base,
+      result: {
+        participantShortId: '0225:123456782_12345678200010',
+        frenchReform: { regulated: true, nonRegulated: false },
+        pa: { name: 'PLATEFORME EXEMPLE', popId: 'POP000000' },
+        emissionOnly: true,
+      },
+    });
+    expect(text).toContain("PA : PLATEFORME EXEMPLE (POP000000) – Adresse d'émission uniquement");
+  });
+
   it('gère le cas non trouvé', () => {
     const text = buildTicketSummary({ ...base, siret: null, candidates: base.candidates.slice(0, 2), result: null });
     expect(text).toContain('SIREN 123456782');

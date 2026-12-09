@@ -33,6 +33,11 @@ export function CandidatesList({ candidates, directory }) {
                     via l'annuaire Peppol
                   </span>
                 )}
+                {c.emissionOnly && (
+                  <span className="rounded-md bg-amber-50 px-1.5 py-px font-sans text-[11px] font-medium text-amber-800 dark:bg-amber-500/10 dark:text-amber-300" title="Cette adresse n'accepte que des retours de statut (France CDAR), aucune facture : elle sert à l'émission des factures, pas à leur réception">
+                    émission uniquement
+                  </span>
+                )}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {c.label}

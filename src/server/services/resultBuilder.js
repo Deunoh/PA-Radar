@@ -25,6 +25,23 @@ export function pickPrimaryEndpoint(endpoints) {
 }
 
 /**
+ * Types de documents qui ne sont pas des factures : messages de statut / accusés de réception
+ * (France CDAR = CrossDomainAcknowledgementAndResponse, Peppol Invoice Response / MLR = ApplicationResponse).
+ */
+const STATUS_ONLY_DOCUMENT = /::(CrossDomainAcknowledgementAndResponse|ApplicationResponse)##/;
+
+/**
+ * Vrai quand l'adresse n'accepte que des messages de statut (ex. uniquement « France CDAR ») :
+ * elle ne reçoit aucune facture. C'est typiquement l'adresse qu'une plateforme utilise pour
+ * l'ÉMISSION des factures du client, afin d'en recevoir les retours de statut.
+ * @param {{ documentTypeID: string }[]} documentTypes
+ */
+export function isEmissionOnly(documentTypes) {
+  if (!documentTypes?.length) return false;
+  return documentTypes.every((d) => STATUS_ONLY_DOCUMENT.test(d.documentTypeID || ''));
+}
+
+/**
  * Construit l'objet `result`.
  *
  * @param {Object} input
@@ -96,6 +113,8 @@ export function buildResult({ candidate, smpHostUri, serviceGroup, referenceDocu
     frenchReform: detectFrenchReform(allProcessIds),
     processes: allProcessIds,
     referenceDocumentType: referenceDocumentType?.niceName || null,
+    // Adresse qui n'accepte que des retours de statut (CDAR) : utilisée pour l'émission, pas la réception
+    emissionOnly: isEmissionOnly(serviceGroup?.documentTypes),
 
     documentTypes: (serviceGroup?.documentTypes || []).map((d) => ({
       niceName: d.niceName,

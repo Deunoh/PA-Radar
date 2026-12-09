@@ -42,6 +42,9 @@ export function buildTicketSummary(response) {
   if (result.whiteLabel && result.technicalHost) {
     paLine += ` – Point d'accès marque blanche hébergé chez ${result.technicalHost}`;
   }
+  if (result.emissionOnly) {
+    paLine += " – Adresse d'émission uniquement (n'accepte que les retours de statut CDAR, aucune facture)";
+  }
   lines.push(paLine, checked);
   return lines.join('\n');
 }
