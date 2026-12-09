@@ -13,7 +13,7 @@ import {
   detectFrenchReform,
   isCertificateValid,
 } from '../src/server/parsing/helgerParser.js';
-import { buildResult } from '../src/server/services/resultBuilder.js';
+import { buildResult, isEmissionOnly } from '../src/server/services/resultBuilder.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8'));
 const existence = load('existence-0225.json');
@@ -160,4 +160,23 @@ describe('buildResult + table de correspondance (cas réel complet)', () => {
     expect(result.documentTypes.some((d) => d.isFrench)).toBe(true);
   });
 
+});
+
+describe('isEmissionOnly', () => {
+  const cdar = { documentTypeID: 'busdox-docid-qns::urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100::CrossDomainAcknowledgementAndResponse##urn:peppol:france:billing:cdv:1.0::D22B' };
+  const invoice = { documentTypeID: 'busdox-docid-qns::urn:oasis:names:specification:ubl:schema:xsd:Invoice-2::Invoice##urn:cen.eu:en16931:2017#compliant#urn:peppol:france:billing:cius:1.0::2.1' };
+
+  it("vrai quand seule France CDAR est acceptée", () => {
+    expect(isEmissionOnly([cdar])).toBe(true);
+  });
+  it('faux dès qu\'une facture est acceptée, ou sans document', () => {
+    expect(isEmissionOnly([cdar, invoice])).toBe(false);
+    expect(isEmissionOnly([invoice])).toBe(false);
+    expect(isEmissionOnly([])).toBe(false);
+    expect(isEmissionOnly(undefined)).toBe(false);
+  });
+  it("le cas réel complet (factures + CDAR) n'est pas une adresse d'émission", () => {
+    const sg = JSON.parse(readFileSync(new URL('./fixtures/smpquery-0225.json', import.meta.url), 'utf8'));
+    expect(isEmissionOnly(parseDocumentTypes(sg.urls))).toBe(false);
+  });
 });

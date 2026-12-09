@@ -212,6 +212,7 @@ export class LookupService {
         const built = buildResult({ candidate, smpHostUri: candidate.smpHostUri, serviceGroup, referenceDocumentType, endpoints });
         candidate.popId = built.pa.popId;
         candidate.operator = built.pa.operator;
+        if (built.emissionOnly) candidate.emissionOnly = true;
         // Le premier candidat (ordre de priorité) qui aboutit fournit le résultat principal
         if (!result) result = built;
       } catch (err) {

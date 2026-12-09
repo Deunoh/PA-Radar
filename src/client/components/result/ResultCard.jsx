@@ -14,6 +14,7 @@ import {
   MapPin,
   Clock,
   Zap,
+  Send,
 } from 'lucide-react';
 import { formatIdentifier } from '../../../shared/identifiers.js';
 import { buildTicketSummary } from '../../../shared/summary.js';
@@ -108,7 +109,19 @@ export function ResultCard({ response, onRefresh, refreshing }) {
           {r.status && !r.isActiveTaxpayer && <Badge tone="slate">{r.status}</Badge>}
           {r.certificate.isValid === true && <Badge tone="green" icon={ShieldCheck}>Certificat valide</Badge>}
           {r.certificate.isValid === false && <Badge tone="red" icon={ShieldAlert}>Certificat expiré</Badge>}
+          {r.emissionOnly && <Badge tone="amber" icon={Send}>Adresse d'émission</Badge>}
         </div>
+
+        {r.emissionOnly && (
+          <p className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+            <Send className="mt-0.5 size-4 shrink-0 text-amber-500" />
+            <span>
+              Cette adresse n'accepte que les retours de statut (France CDAR), aucune facture : elle sert à
+              l'<strong>émission</strong> des factures du client, pas à leur réception. La plateforme qui reçoit ses
+              factures peut être différente (voir « Identifiants testés »).
+            </span>
+          </p>
+        )}
 
         {existingCount > 1 && (
           <p className="mt-4 flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-300">
