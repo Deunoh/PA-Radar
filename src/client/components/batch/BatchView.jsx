@@ -133,7 +133,7 @@ export function BatchView({ sml, onOpen }) {
   const stop = () => abortRef.current?.abort();
 
   const exportCsv = () => {
-    const headers = ['Identifiant', 'SIREN', 'SIRET', 'Nom', 'Peppol', 'Réforme FR', 'PA', 'ID POP', 'Exploitant (O=)', 'Hébergeur technique', 'Identifiant Peppol', 'Statut', 'Erreur'];
+    const headers = ['Identifiant', 'SIREN', 'SIRET', 'Nom', 'Peppol', 'Réforme FR', 'PA', 'ID POP', 'Exploitant (O=)', 'Hébergeur technique', 'Identifiant Peppol', 'Statut', 'Erreur', "Adresse d'émission"];
     const rows = items.map((i) => [
       i.id,
       i.siren || '',
@@ -148,6 +148,7 @@ export function BatchView({ sml, onOpen }) {
       i.participantId || '',
       STATUS_LABELS[i.status] || i.status,
       i.error || '',
+      i.emissionOnly ? 'Oui' : '',
     ]);
     const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
     downloadCsv(`paradar-lot-${stamp}.csv`, toCsv(headers, rows));

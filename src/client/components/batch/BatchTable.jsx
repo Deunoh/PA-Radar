@@ -22,6 +22,18 @@ const STATUS = {
 
 export const NOT_FOUND_FILTER = '__not_found__';
 
+/** Mention « émission » : l'adresse n'accepte que les retours de statut (France CDAR), aucune facture. */
+function EmissionBadge() {
+  return (
+    <span
+      className="shrink-0 rounded-md bg-amber-50 px-1.5 py-px text-[11px] font-medium text-amber-800 dark:bg-amber-500/10 dark:text-amber-300"
+      title="Cette adresse n'accepte que des retours de statut (France CDAR), aucune facture : elle sert à l'émission des factures, pas à leur réception"
+    >
+      émission
+    </span>
+  );
+}
+
 /**
  * Tableau de résultats du lot : tri par colonne, filtre par PA.
  */
@@ -91,8 +103,9 @@ export function BatchTable({ items, paFilter, onPaFilterChange, onOpen }) {
                       <StIcon className="size-3.5" /> {st.label}
                     </span>
                   </div>
-                  <p className="mt-0.5 truncate text-sm font-medium text-slate-900 dark:text-white">
-                    {i.pa || <span className="font-normal text-slate-400">Aucune plateforme</span>}
+                  <p className="mt-0.5 flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-white">
+                    <span className="truncate">{i.pa || <span className="font-normal text-slate-400">Aucune plateforme</span>}</span>
+                    {i.emissionOnly && <EmissionBadge />}
                   </p>
                   {(i.companyName || i.frenchReform) && (
                   <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -158,6 +171,7 @@ export function BatchTable({ items, paFilter, onPaFilterChange, onOpen }) {
                   </td>
                   <td className="px-3 py-2.5 font-medium whitespace-nowrap">
                     {i.pa || <span className="font-normal text-slate-300 dark:text-slate-600">—</span>}
+                    {i.emissionOnly && <> <EmissionBadge /></>}
                   </td>
                   <td className="px-3 py-2.5 font-mono text-[13px]">{i.popId || <span className="text-slate-300 dark:text-slate-600">—</span>}</td>
                   <td className="px-3 py-2.5 whitespace-nowrap">
