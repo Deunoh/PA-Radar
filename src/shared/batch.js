@@ -18,6 +18,8 @@ export function toBatchItem(id, response) {
     popId: r?.pa.popId || null,
     operator: r?.pa.operator || null,
     technicalHost: r?.technicalHost || null,
+    // Adresse qui n'accepte que les retours de statut (France CDAR) : sert à l'émission, pas à la réception
+    emissionOnly: Boolean(r?.emissionOnly),
     cached: Boolean(response.cached),
     error: null,
   };
